@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
+import DemoUnlock, { useDemoAccess } from "../demo-access";
+import "../demo-access.css";
 import PageZoom, { type ZoomTouch } from "./page-zoom";
 import type { PhysicalBookHandle } from "./physical-book";
 import "./physical-book.css";
@@ -11,6 +13,7 @@ const PhysicalBook = dynamic(() => import("./physical-book"), { ssr: false, load
 const noop = () => {};
 
 export default function ScrollBook() {
+  const unlocked=useDemoAccess();
   const section = useRef<HTMLElement>(null);
   const reveal = useRef<HTMLDivElement>(null);
   const book = useRef<PhysicalBookHandle>(null);
@@ -36,7 +39,8 @@ export default function ScrollBook() {
   },[]);
   return <section className="scroll-book" ref={section} aria-label="The Jane Protocol interactive book">
     <div className="scroll-book-sticky"><div className="scroll-book-reveal" ref={reveal}>
-      <div className="scroll-book-stage" inert={!revealed}>{mounted&&<PhysicalBook ref={book} initialPage={1} bookmarks={[]} soundEnabled={sound} onPageChange={onPage} onOrientationChange={noop} onZoom={(page,touches)=>setZoom({page,touches})} onRiffleChange={noop}/>}</div>
+      <div className="scroll-book-stage" inert={!revealed}>{mounted&&<PhysicalBook ref={book} initialPage={1} unlocked={unlocked} bookmarks={[]} soundEnabled={sound} onPageChange={onPage} onOrientationChange={noop} onZoom={(page,touches)=>setZoom({page,touches})} onRiffleChange={noop}/>}</div>
+      {!unlocked&&page>=10&&page<=125&&<div className="book-access-overlay"><DemoUnlock/></div>}
       <div className="scroll-book-caption"><span>{page===1?"THE JANE PROTOCOL":page===126?"THE END":`PAGE ${String(page).padStart(3,"0")} / 125`}</span><span className="book-drag-instruction" data-visible={revealed}>Drag the cover and pages to open</span></div>
       <button className="book-sound" aria-pressed={sound} onClick={()=>{book.current?.enableSound(!sound);setSound(!sound);}}>{sound?"Sound on":"Enable paper sounds"}<span aria-hidden="true">{sound?"♪":"♩"}</span></button>
     </div></div>

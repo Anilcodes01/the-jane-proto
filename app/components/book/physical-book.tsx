@@ -17,6 +17,7 @@ export type PhysicalBookHandle = { enableSound: (enabled: boolean) => void; goTo
 type Props = {
   ref: Ref<PhysicalBookHandle>;
   initialPage: number;
+  unlocked: boolean;
   bookmarks: number[];
   soundEnabled: boolean;
   onPageChange: (page: number) => void;
@@ -33,7 +34,7 @@ type Grab = {
 };
 
 /** React owns the mount; the fold engine exclusively owns the sheets inside it. */
-export default function PhysicalBook({ ref, initialPage, bookmarks, soundEnabled, onPageChange, onOrientationChange, onZoom, onRiffleChange }: Props) {
+export default function PhysicalBook({ ref, initialPage, unlocked, bookmarks, soundEnabled, onPageChange, onOrientationChange, onZoom, onRiffleChange }: Props) {
   const startingPage = useRef(initialPage);
   const mount = useRef<HTMLDivElement>(null);
   const engine = useRef<PageFlip | null>(null);
@@ -166,6 +167,7 @@ export default function PhysicalBook({ ref, initialPage, bookmarks, soundEnabled
           const leaf = document.createElement("div");
           leaf.className = "physical-leaf";
           leaf.dataset.page = String(index + 1);
+          leaf.dataset.paid = String(index >= 10 && index < TOTAL);
           leaf.dataset.density = index === 0 || index >= BACK - 1 ? "hard" : "soft";
           if (index === BACK) {
             leaf.classList.add("back-cover");
@@ -378,7 +380,7 @@ export default function PhysicalBook({ ref, initialPage, bookmarks, soundEnabled
                 controller.stopMove(); instance.getRender().finishAnimation(); instance.turnToPage(sourceIndex);
               }
               pointerRect = null; cancelTap.current();
-              callbacks.current.onZoom(page, [...touchPoints.values()]);
+              if (root.dataset.access === "unlocked" || page <= 10) callbacks.current.onZoom(page, [...touchPoints.values()]);
               touchPoints.clear();
               return;
             }
@@ -487,7 +489,7 @@ export default function PhysicalBook({ ref, initialPage, bookmarks, soundEnabled
             const now = performance.now();
             if (lastTap && now - lastTap.time < 300 && lastTap.page === g.tappedPage) {
               cancelTap.current();
-              if (g.tappedPage <= TOTAL) callbacks.current.onZoom(g.tappedPage);
+              if (g.tappedPage <= TOTAL && (root.dataset.access === "unlocked" || g.tappedPage <= 10)) callbacks.current.onZoom(g.tappedPage);
             } else {
               // A press alone leaves the paper still. Retain double-tap zoom.
               lastTap = { time: now, page: g.tappedPage };
@@ -551,7 +553,7 @@ export default function PhysicalBook({ ref, initialPage, bookmarks, soundEnabled
   }, [bookmarks]);
 
   return <div className="physical-book-shell">
-    <div ref={mount} className="physical-book-mount" data-cover="true" data-state="read" role="group" aria-label="Interactive hardcover book. Grab anywhere on a page and drag to turn it. Make a short drag to turn, double-click to zoom, or use the navigation buttons."/>
+    <div ref={mount} className="physical-book-mount" data-access={unlocked?"unlocked":"locked"} data-cover="true" data-state="read" role="group" aria-label="Interactive hardcover book. Grab anywhere on a page and drag to turn it. Make a short drag to turn, double-click to zoom, or use the navigation buttons."/>
     {failed && <div className="book-error">The interactive reader could not load. Please refresh to try again.</div>}
   </div>;
 }
