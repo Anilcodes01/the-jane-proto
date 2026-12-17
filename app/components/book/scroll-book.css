@@ -1,0 +1,16 @@
+.scroll-book{position:relative;height:170svh;background:var(--home-background);color:var(--home-ink)}
+.scroll-book-sticky{position:sticky;top:0;height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:50px 30px 75px}
+.scroll-book-reveal{position:relative;opacity:0;width:min(1100px,100%);display:flex;flex-direction:column;align-items:center;will-change:transform,opacity}
+.scroll-book-stage{width:100%;display:flex;align-items:center;justify-content:center;pointer-events:auto;min-height:60svh}
+.scroll-book-stage .physical-book-shell{width:min(100%,calc(70svh * 1.41414))}
+.scroll-book-stage .physical-book-mount[data-cover=true][data-single=false]{translate:-25% 0}
+.scroll-book-stage .physical-book-mount{transition:translate 1s cubic-bezier(.2,.65,.3,1)}
+.scroll-book-caption{display:flex;justify-content:space-between;gap:25px;width:min(720px,90%);margin-top:42px;color:var(--home-secondary);font:10px/1.8 Arial,sans-serif;letter-spacing:1.7px}
+.scroll-book-caption>span:last-child{letter-spacing:.8px;text-transform:none}
+.book-sound{display:flex;align-items:center;gap:15px;background:none;color:var(--home-secondary);border-bottom:1px solid var(--home-border);font:11px Arial,sans-serif;padding:10px 0;margin-top:20px;pointer-events:auto}.book-sound:hover{color:var(--home-ink)}.book-sound>span{font-size:17px}.book-loading{font:13px Georgia,serif;color:var(--home-muted)}
+@media(max-width:760px){.scroll-book{height:170svh}.scroll-book-sticky{padding:35px 24px 65px}.scroll-book-stage .physical-book-shell{width:min(100%,calc(65svh * .70707))}.scroll-book-stage .physical-book-mount[data-cover=true][data-single=false]{translate:0}.scroll-book-caption{font-size:8px;gap:15px;margin-top:30px;letter-spacing:1px}.book-sound{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.scroll-book-reveal{transform:none!important}.scroll-book-stage .physical-book-mount{transition:none}}
+
+.book-drag-instruction{opacity:0;transition:opacity .65s ease}.book-drag-instruction[data-visible=true]{opacity:1}
+
+:root[data-theme="dark"] .scroll-book .physical-book-engine{--page-shadow:0 22px 28px #0007}

@@ -1,0 +1,26 @@
+:root{--home-background:#fff;--home-ink:#242424;--home-secondary:#6c6c68;--home-muted:#85857f;--home-border:#dedbd4}
+:root[data-theme="dark"]{--home-background:#141917;--home-ink:#e9e8df;--home-secondary:#b9bcb3;--home-muted:#9caa9b;--home-border:#3a463d}
+html:has(.quote-home),body:has(.quote-home){background:var(--home-background)}
+.quote-home{background:var(--home-background);color:var(--home-ink)}
+.quote-entry{min-height:100svh;background:var(--home-background);color:var(--home-ink);display:grid;place-items:center;padding:40px 28px}
+.opening-quote{margin:0;width:min(920px,100%);text-align:center;transform:translateY(-12px)}
+.opening-quote blockquote{margin:0;font:400 clamp(32px,5.2vw,72px)/1.3 Georgia,'Times New Roman',serif;letter-spacing:-.035em;color:var(--home-ink)}
+.quote-word{display:inline-block;white-space:nowrap}
+.quote-letter{display:inline-block;opacity:0;filter:blur(6px);transform:translateY(9px);animation:quote-letter-in 850ms cubic-bezier(.2,.65,.3,1) both;animation-delay:calc(700ms + var(--letter)*65ms)}
+.opening-quote figcaption{margin-top:36px;opacity:0;transform:translateY(8px);animation:quote-credit-in 1100ms ease forwards;animation-delay:3200ms}
+.quote-author{display:block;font:400 11px/1.7 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.22em;color:var(--home-secondary)}
+.opening-quote cite{display:block;margin-top:9px;font:400 11px/1.7 Georgia,'Times New Roman',serif;color:var(--home-muted);font-style:italic;letter-spacing:.025em}
+@keyframes quote-letter-in{to{opacity:1;filter:blur(0);transform:translateY(0)}}
+@keyframes quote-credit-in{to{opacity:1;transform:translateY(0)}}
+.workbook-introduction{position:relative;height:190svh;background:var(--home-background);color:var(--home-ink);text-align:center}
+.introduction-sticky{position:sticky;top:0;min-height:100svh;display:grid;place-items:center;padding:70px 28px}
+.introduction-copy{width:min(720px,100%)}
+.workbook-introduction[data-animated=true] [data-intro-part]{will-change:transform,opacity,clip-path}
+.workbook-introduction h1{font:400 clamp(34px,4.3vw,58px)/1.18 Georgia,'Times New Roman',serif;letter-spacing:-.035em;margin:0 0 28px;color:var(--home-ink)}
+.workbook-introduction p{max-width:610px;margin:0 auto;font:400 clamp(15px,1.4vw,18px)/1.9 Arial,Helvetica,sans-serif;color:var(--home-secondary)}
+.workbook-introduction p.workbook-introduction-facts{margin-top:34px;font-size:12px;line-height:2;letter-spacing:.06em;color:var(--home-ink)}
+@media(max-width:600px){.introduction-sticky{padding:65px 28px}.workbook-introduction h1{max-width:360px;margin-inline:auto}.workbook-introduction p.workbook-introduction-facts{font-size:11px;letter-spacing:.02em}}
+@media(max-width:600px){.opening-quote{max-width:460px}.opening-quote blockquote{font-size:clamp(32px,8.2vw,46px);line-height:1.4}.opening-quote figcaption{margin-top:28px}.quote-author{font-size:10px}.opening-quote cite{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.quote-letter,.opening-quote figcaption{animation:none;opacity:1;filter:none;transform:none}}
+
+@media(prefers-reduced-motion:reduce){.workbook-introduction{height:auto}.introduction-sticky{position:relative;min-height:75svh}.workbook-introduction [data-intro-part]{opacity:1!important;transform:none!important;clip-path:none!important}}
