@@ -192,7 +192,7 @@ export default function Experience() {
           {!scene.options.length && (
             <nav>
               <button onClick={() => setAnswers([])}>Replay</button>
-              <Link href="/">Workbook →</Link>
+              <Link href="/lessons/16">Lesson 16 →</Link>
             </nav>
           )}
         </div>

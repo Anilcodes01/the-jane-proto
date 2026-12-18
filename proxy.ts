@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 /** Built paid lessons show their own demo gate. Redirect unbuilt lessons. */
 export function proxy(request: NextRequest) {
   const match = request.nextUrl.pathname.match(/^\/lessons\/(\d+)(?:\/|$)/);
-  if (match && Number(match[1]) > 15) {
+  if (match && Number(match[1]) > 17) {
     return NextResponse.redirect(new URL("/unlock", request.url));
   }
   return NextResponse.next();

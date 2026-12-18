@@ -30,7 +30,8 @@
     linear-gradient(#110a0455, transparent 18%);
 }
 .cafe-back {
-  position: absolute;
+  position: fixed;
+  z-index: 60;
   top: 24px;
   left: 5%;
   padding: 10px 0;
@@ -120,26 +121,25 @@ body:has(.cafe) .theme-control option {
 }
 @media (max-width: 800px) {
   .cafe {
+    --scene-height: max(340px, 54svh);
     align-items: flex-start;
     background: #1c1510;
   }
   .cafe-view {
     bottom: auto;
-    height: 57svh;
-    min-height: 340px;
+    height: var(--scene-height);
   }
   .cafe:before {
-    height: 57svh;
-    min-height: 340px;
+    height: calc(var(--scene-height) + 2px);
     background: linear-gradient(
       #180f09aa,
       transparent 22%,
       transparent 65%,
-      #1c1510
+      #1c1510 98%
     );
   }
   .cafe section {
-    margin: max(270px, 44svh) auto 0;
+    margin: calc(var(--scene-height) + 12px) auto 0;
     width: min(88%, 470px);
     padding: 0 0 32px;
   }

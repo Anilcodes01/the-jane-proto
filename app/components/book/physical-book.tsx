@@ -188,7 +188,7 @@ export default function PhysicalBook({ ref, initialPage, unlocked, bookmarks, so
           leaf.append(image, ribbon);
           // Page 18 introduces the next section. Day 11 starts on page 19.
           const page = index + 1;
-          const lesson = page >= 19 && page <= 23 ? page - 8 : page >= 8 && page <= 17 ? page - 7 : null;
+          const lesson = page >= 19 && page <= 25 ? page - 8 : page >= 8 && page <= 17 ? page - 7 : null;
           if (lesson !== null) {
             const link = document.createElement("a");
             link.className = "book-experience-link";
