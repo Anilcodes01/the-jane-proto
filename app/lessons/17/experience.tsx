@@ -185,7 +185,7 @@ export default function Experience() {
                   >
                     Replay
                   </button>
-                  <Link href="/">Workbook →</Link>
+                  <Link href="/lessons/18">Lesson 18 →</Link>
                 </nav>
               )}
             </>
