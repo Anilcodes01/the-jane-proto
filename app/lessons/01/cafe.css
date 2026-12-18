@@ -1,0 +1,157 @@
+.cafe {
+  position: relative;
+  isolation: isolate;
+  background: #37271e;
+  color: #fffaf0;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+}
+.cafe-view,
+.cafe:before {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.cafe-view canvas {
+  display: block;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.cafe-view canvas:active {
+  cursor: grabbing;
+}
+.cafe:before {
+  content: "";
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 32%, #160f09db 60%, #160f09f5),
+    linear-gradient(#110a0455, transparent 18%);
+}
+.cafe-back {
+  position: absolute;
+  top: 24px;
+  left: 5%;
+  padding: 10px 0;
+  text-shadow: 0 1px 4px black;
+}
+.cafe section {
+  margin-left: 57%;
+  width: min(38%, 460px);
+  padding: 85px 0;
+}
+.cafe-copy {
+  animation: cafe-enter 0.42s ease-out;
+}
+@keyframes cafe-enter {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+.cafe small {
+  text-transform: uppercase;
+  letter-spacing: 0.21em;
+  color: #e3c8a5;
+  font-size: 11px;
+}
+.cafe h1 {
+  font: 400 clamp(34px, 4vw, 64px)/1.04 var(--serif);
+  letter-spacing: -0.045em;
+  margin: 18px 0;
+}
+.cafe p {
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.55;
+  color: #eee5d9;
+  margin-bottom: 20px;
+}
+.cafe h2 {
+  font: 400 23px/1.25 var(--serif);
+  letter-spacing: -0.02em;
+  margin: 26px 0 12px;
+}
+.cafe button,
+.cafe nav a {
+  background: none;
+  color: inherit;
+  border-top: 1px solid #fff4;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  padding: 16px 0;
+  font-size: 16px;
+  gap: 8px;
+}
+.cafe-copy > button:after {
+  content: "→";
+  transition: transform 0.25s;
+}
+.cafe button:hover:after {
+  transform: translateX(4px);
+}
+.cafe button:hover,
+.cafe a:hover {
+  color: #ffda98;
+}
+.cafe nav {
+  display: flex;
+  gap: 20px;
+}
+.cafe nav a {
+  justify-content: flex-end;
+}
+body:has(.cafe) .theme-control {
+  top: 20px;
+  bottom: auto;
+  right: 4%;
+  background: transparent;
+  color: white;
+  border: none;
+  box-shadow: none;
+}
+body:has(.cafe) .theme-control select {
+  background: transparent;
+}
+body:has(.cafe) .theme-control option {
+  background: #211912;
+}
+@media (max-width: 800px) {
+  .cafe {
+    align-items: flex-start;
+    background: #1c1510;
+  }
+  .cafe-view {
+    bottom: auto;
+    height: 57svh;
+    min-height: 340px;
+  }
+  .cafe:before {
+    height: 57svh;
+    min-height: 340px;
+    background: linear-gradient(
+      #180f09aa,
+      transparent 22%,
+      transparent 65%,
+      #1c1510
+    );
+  }
+  .cafe section {
+    margin: max(270px, 44svh) auto 0;
+    width: min(88%, 470px);
+    padding: 0 0 32px;
+  }
+  .cafe h1 {
+    margin: 10px 0;
+  }
+  .cafe h2,
+  .cafe p {
+    margin: 12px 0;
+  }
+  .cafe button {
+    padding: 14px 0;
+    font-size: 15px;
+  }
+}

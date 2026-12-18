@@ -186,6 +186,22 @@ export default function PhysicalBook({ ref, initialPage, unlocked, bookmarks, so
           ribbon.hidden = true;
           ribbon.setAttribute("aria-label", "Bookmarked");
           leaf.append(image, ribbon);
+          // Page 18 introduces the next section. Day 11 starts on page 19.
+          const page = index + 1;
+          const lesson = page >= 19 && page <= 23 ? page - 8 : page >= 8 && page <= 17 ? page - 7 : null;
+          if (lesson !== null) {
+            const link = document.createElement("a");
+            link.className = "book-experience-link";
+            link.href = `/lessons/${String(lesson).padStart(2, "0")}`;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Experience this lesson ↗";
+            link.setAttribute("aria-label", `Experience Lesson ${lesson} (opens in a new tab)`);
+            link.addEventListener("pointerdown", event => event.stopPropagation());
+            link.addEventListener("mousedown", event => event.stopPropagation());
+            link.addEventListener("touchstart", event => event.stopPropagation());
+            leaf.append(link);
+          }
           host.appendChild(leaf);
           return leaf;
         });
@@ -367,6 +383,7 @@ export default function PhysicalBook({ ref, initialPage, unlocked, bookmarks, so
         };
 
         surface.addEventListener("pointerdown", event => {
+          if ((event.target as HTMLElement).closest(".book-experience-link")) return;
           if (event.pointerType === "touch") {
             touchPoints.set(event.pointerId, { id: event.pointerId, x: event.clientX, y: event.clientY });
             if (touchPoints.size === 2 && instance.getCurrentPageIndex() < BACK && !settling && riffleTarget === null && instance.getState() !== "flipping") {
@@ -502,12 +519,13 @@ export default function PhysicalBook({ ref, initialPage, unlocked, bookmarks, so
         // Compatibility mouse events can still be emitted by some input paths.
         // They must never start a second, competing drag inside the engine.
         surface.addEventListener("mousedown", event => {
+          if ((event.target as HTMLElement).closest(".book-experience-link")) return;
           event.preventDefault();
           event.stopImmediatePropagation();
         }, { ...options, capture: true });
         // Touch and mouse share pointer capture, movement, momentum and cancellation.
         for (const type of ["touchstart", "touchmove", "touchend", "touchcancel"]) {
-          surface.addEventListener(type, event => { event.preventDefault(); event.stopImmediatePropagation(); }, { ...options, capture: true, passive: false });
+          surface.addEventListener(type, event => { if ((event.target as HTMLElement).closest(".book-experience-link")) return; event.preventDefault(); event.stopImmediatePropagation(); }, { ...options, capture: true, passive: false });
         }
         root.dataset.cover = String(instance.getCurrentPageIndex() === 0 || instance.getCurrentPageIndex() === BACK);
         root.dataset.single = String(instance.getOrientation() === "portrait");

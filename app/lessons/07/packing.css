@@ -1,0 +1,73 @@
+.packing {
+  background: #291e18;
+}
+.packing .cafe-view canvas {
+  cursor: default;
+}
+.packing[data-phase="recall"] .cafe-view {
+  display: none;
+}
+.packing[data-phase="recall"] section {
+  margin: auto;
+  width: min(92%, 540px);
+  padding: 90px 0 42px;
+}
+.packing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 10px;
+}
+.packing label {
+  font-size: 13px;
+  color: #ebd2ad;
+}
+.packing select {
+  display: block;
+  width: 100%;
+  font: 16px Arial;
+  padding: 12px 0;
+  color: white;
+  background: #31231c;
+  border: 0;
+  border-bottom: 1px solid #fff5;
+  margin-top: 5px;
+}
+.packing-confidence {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0;
+}
+.packing-confidence select {
+  width: 100px;
+}
+.packing [role="timer"] {
+  font-variant-numeric: tabular-nums;
+}
+.packing-fallback {
+  position: absolute;
+  left: 4%;
+  top: 36%;
+  width: 42%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 4px;
+  text-align: center;
+}
+@media (max-width: 800px) {
+  .packing-fallback {
+    width: 92%;
+  }
+  .packing {
+    background: #1c1510;
+  }
+}
+@media (max-width: 440px) {
+  .packing select {
+    font-size: 13px;
+  }
+  .packing-grid {
+    gap: 16px 4px;
+  }
+}

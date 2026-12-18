@@ -2,89 +2,163 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { Speech } from "../01/character-dialogue";
-import type { Item, Repairs, View } from "./workshop-scene";
-import "../01/story.css";
-import "./workshop.css";
+import { useEffect, useRef, useState } from "react";
+import "../01/cafe.css";
 
-const WorkshopScene = dynamic(() => import("./workshop-scene"), { ssr: false, loading: () => <div className="scene-loading"><span className="loading-mark">✳</span>Opening the workshop…</div> });
-const views: Record<View,string> = { room: "Room", eli: "Eli", seats: "Seating", equipment: "Display", route: "Walkway" };
-const dialogue: Record<number,string[]> = {
-  1: ["Good morning. Welcome to the workshop space. Six guests are joining us for a short presentation.", "I’ve been unpacking next door, so I haven’t checked this room yet. Could you help me make sure people can sit, see the screen and get started?", "Take a look first. Tell me whether you think we’re ready. There’s no rush."],
-  4: ["A room can feel ready before we’ve really checked it. Let’s give your attention one job at a time.", "First look at the arrangement and how people move. Then check the things we need for the presentation. Finally, follow up on one thing that doesn’t fit.", "This isn’t a test of how many objects you can name. We’re checking whether this room will work for the people using it."],
-  8: ["Now we’ve checked the room against what we actually need it to do. That’s much more useful than just saying it looks fine.", "Notice what changed: you gave each look a purpose, checked what you found, and knew what to do next. Let’s unpack the method so you can use it elsewhere."],
-};
-const reference = ["Six chairs", "Two windows on the left wall", "A large display on the back wall", "A laptop on the presenter’s table", "A terracotta-coloured notebook", "Two mugs on the table", "A wall clock to the left of the display", "A plant in the back-left corner", "An exit at the back-right", "All six chairs facing the display after the setup"];
-const examples = [
-  { label: "Before a meeting", purpose: "Help everyone join and follow the conversation.", layout: "Can people see one another and the screen? Is the entrance clear?", objects: "Check the meeting link, microphone, charger and any materials you’ll use.", check: "Run a short sound or screen-sharing test. Don’t assume a connected cable means it works." },
-  { label: "Before studying", purpose: "Make it easy to start one specific study task.", layout: "Check your seat, light and working space. Put unrelated distractions out of the way.", objects: "Find the exact notes, book, pen and files the task requires.", check: "Open the file or solve one sample question to check that you have the right material." },
-  { label: "Before leaving home", purpose: "Leave with what this particular trip needs.", layout: "Check your route out and where you’ll collect your belongings.", objects: "Look for the keys, ticket, bag or medication that your own trip requires.", check: "Check one likely omission against the actual plan: correct ticket date, charged phone, or keys in hand." },
+const Breakfast = dynamic(() => import("./breakfast-scene"), { ssr: false });
+const steps = [
+  {
+    label: "Breakfast",
+    title: "Two for breakfast.",
+    body: "A friend is coming over for coffee and toast. You hear the doorbell. Take a quick look at the table.",
+    prompt: "What catches your eye first?",
+    options: [
+      "Something on a chair.",
+      "Something missing on the table.",
+      "It looks ready.",
+    ],
+  },
+  {
+    label: "First pass",
+    title: "Can you both sit?",
+    body: "Forget the plates for a moment. Picture your friend pulling out a chair. Check each seat from one end of the table to the other.",
+    prompt: "Which seat needs clearing?",
+    options: [
+      "The one on the left.",
+      "The one on the right.",
+      "Both seats are clear.",
+    ],
+  },
+  {
+    label: "Second pass",
+    title: "What will you need?",
+    body: "Now picture pouring coffee and serving toast. Compare the two places, one object at a time.",
+    prompt: "What would you bring over?",
+    options: ["Another plate.", "Another cup.", "Another napkin."],
+  },
+  {
+    label: "Check your work",
+    title: "Take one last look.",
+    body: "Follow the breakfast from start to finish. Can you both sit, have toast and drink coffee? Look closely at what you moved and what you added.",
+    prompt: "When you’re ready, look away and recall the table.",
+    options: ["Hide the table"],
+  },
+  {
+    label: "From memory",
+    title: "Picture the table.",
+    body: "Think back to the last thing you changed. If you’re unsure, leave the detail open.",
+    prompt: "Where did the extra cup go?",
+    options: ["By the left plate.", "By the right plate.", "I’m not sure."],
+  },
+  {
+    label: "What you learned",
+    title: "Give each look a job.",
+    body: "You just scanned a room in deliberate passes. Asking “Can we sit?” drew your attention to the chairs. Asking “Can we both have coffee?” made you compare the cups.",
+    prompt: "One last look let you check whether your fixes actually worked.",
+    options: ["Try it somewhere else"],
+  },
+  {
+    label: "Your turn",
+    title: "A train in ten minutes.",
+    body: "You’re leaving home. Your bag is packed and your phone is in your hand. Your ticket is on the phone.",
+    prompt: "Which check tells you the most?",
+    options: [
+      "Check that the phone is in my hand.",
+      "Open the ticket and check the date and train.",
+      "Count the things in my bag.",
+    ],
+  },
+  {
+    label: "Daily practice",
+    title: "Try it in your next room.",
+    body: "Pick a purpose, like getting ready to study. Spend 20 seconds checking where you’ll sit, 20 checking what you need, then 20 testing one detail. Does the pen actually write?",
+    prompt:
+      "Step outside and list up to ten details. Go back and mark what you remembered, missed or guessed.",
+    options: [],
+  },
+];
+const responses = [
+  [
+    "You spotted the bag. Now check whether anything else would get in the way.",
+    "Hold that thought. Start with where you’ll sit.",
+    "A quick glance can feel convincing. Let’s test it.",
+  ],
+  [
+    "You found the bag on the left. It’s out of the way now.",
+    "The right chair was clear. The bag was on the left, so we moved it.",
+    "The left chair had a bag on it. We’ve cleared it now.",
+  ],
+  [
+    "There were two plates already. Only one person had a cup, so we added another.",
+    "Exactly. The second cup is in place.",
+    "Each place had a napkin. It was the second cup that was missing. We’ve added it.",
+  ],
+  [],
+  [
+    "The left cup was there from the start. Look again at the right place setting.",
+    "Right. You remembered where the new cup went.",
+    "Leaving a gap is useful. Look again. The new cup went on the right.",
+  ],
+  [],
+  [
+    "Having the phone is a start. Opening the ticket tells you whether you can use it for this trip.",
+    "You checked the detail that matters for this trip. A ticket for tomorrow would be easy to miss.",
+    "A count can look right even with the wrong ticket. Open it and check the train and date.",
+  ],
 ];
 
 export default function LessonTwo() {
-  const [step,setStep] = useState(0), [beat,setBeat] = useState(0);
-  const [view,setView] = useState<View>("room");
-  const [paused,setPaused] = useState(false), [reduced,setReduced] = useState(false), [hidden,setHidden] = useState(false);
-  const [firstThought,setFirstThought] = useState(-1);
-  const [inspected,setInspected] = useState<Item[]>([]);
-  const [repairs,setRepairs] = useState<Repairs>({seats:false,equipment:false,cable:false});
-  const [tested,setTested] = useState(false), [routeChecked,setRouteChecked] = useState(false);
-  const [observation,setObservation] = useState("");
-  const [example,setExample] = useState(0), [note,setNote] = useState("");
-  const [seconds,setSeconds] = useState(60);
-  const [recall,setRecall] = useState<string[]>(Array(10).fill(""));
-  const [marks,setMarks] = useState<number[]>(Array(10).fill(-1));
-  const heading=useRef<HTMLHeadingElement>(null), panel=useRef<HTMLElement>(null);
-  useEffect(()=>{const media=matchMedia("(prefers-reduced-motion: reduce)");const update=()=>setReduced(media.matches);update();media.addEventListener("change",update);return()=>media.removeEventListener("change",update);},[]);
-  const scanActive = step===12 && seconds>0;
-  useEffect(()=>{if(!scanActive||paused)return;const id=setInterval(()=>{if(document.visibilityState==="visible")setSeconds(s=>Math.max(0,s-1));},1000);return()=>clearInterval(id);},[scanActive,paused]);
-  function go(next:number){setStep(next);setBeat(0);setHidden(false);setObservation("");setView(next===1||next===4||next===8?"eli":next===5?"seats":next===6?"equipment":next===7?"route":"room");if(next===12){setSeconds(60);setRecall(Array(10).fill(""));setMarks(Array(10).fill(-1));}setTimeout(()=>{heading.current?.focus({preventScroll:true});if(panel.current)panel.current.scrollTop=0;},50);}
-  const inspect=useCallback((item:Item)=>{
-    if(step===13||(step===12&&seconds===0))return;
-    setInspected(a=>a.includes(item)?a:[...a,item]);
-    setView(item==="seats"?"seats":item==="laptop"||item==="screen"?"equipment":"route");
-    const descriptions:Record<Item,string>={seats:repairs.seats?"All six chairs now face the display. The route beside them remains clear.":"There are six chairs. The back row faces away from the display.",screen:repairs.equipment?"The workshop title is visible on the display. The connection is working.":"The display is on, but it says ‘No signal’. It isn’t showing the laptop.",laptop:repairs.equipment?"Eli has connected the appropriate adapter. Check the display to verify the result.":"The laptop is on. Its output needs an adapter to connect to this display; that adapter isn’t connected.",cable:repairs.cable?"The loose cable has been routed away from the walking path. The path is clear.":"A loose cable crosses the walking path from the entrance toward the seats.",entrance:"The exit is at the back-right. The doorway itself is clear; follow the walking route into the seating area too."};
-    setObservation(descriptions[item]);if(item==="screen"&&repairs.equipment)setTested(true);if(item==="cable"&&repairs.cable)setRouteChecked(true);
-  },[repairs,step,seconds]);
-  const line=dialogue[step]?.[beat];
-  const speech:Speech|null=line?{speaker:"eli",text:line,final:beat===dialogue[step].length-1,onContinue:()=>{if(beat<dialogue[step].length-1)setBeat(b=>b+1);else go(step+1);}}:null;
-  const act=step<=3?0:step<=5?1:step===6?2:step<=8?3:4;
-  const concealed=step===13||(step===12&&seconds===0);
-  function save(){const text=`THE JANE PROTOCOL — DAY 02\nScan a room in deliberate passes\n\nMy field note:\n${note}\n\nPurpose → arrangement and access → relevant objects → check one mismatch.\n\nPractice recall:\n${recall.map((v,i)=>`${i+1}. ${v||"[omitted]"} — ${["correct","missing","added / inaccurate"][marks[i]]??"not reviewed"}`).join("\n")}\n\nRepeat tomorrow in a room you may enter: scan for one minute, leave, list ten details, then return and check. Self-mark observations; these are not validated psychological scores.\n`;const url=URL.createObjectURL(new Blob([text],{type:"text/plain"}));const a=document.createElement("a");a.href=url;a.download="jane-protocol-lesson-02-notes.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  function restart(){setFirstThought(-1);setInspected([]);setRepairs({seats:false,equipment:false,cable:false});setTested(false);setRouteChecked(false);setNote("");setRecall(Array(10).fill(""));setMarks(Array(10).fill(-1));go(0);}
-  return <main className="story-app lesson-two">
-    <header className="story-header"><Link href="/" className="story-brand"><span>✳</span><span>THE JANE<br/>PROTOCOL</span></Link><div className="story-title"><span>A ROOM FOR SIX</span><small>A playable story · Lesson 02</small></div><Link href="/lessons/01" className="story-exit">Lesson 01 <span>↗</span></Link></header>
-    <div className="story-layout">
-      <section className={`world ${concealed?"room-concealed":""}`} aria-label={concealed?"Room hidden for recall":"3D workshop environment"}>
-        <div className="workshop-world" aria-hidden={concealed} inert={concealed}><WorkshopScene view={view} repairs={repairs} speech={speech} paused={paused||reduced} stage={step} onInspect={inspect}/></div>
-        <div className="world-top"><div className="location"><span className="location-dot"/><span>THE WORKSHOP <small>TUESDAY · 09:15</small></span></div><span className="prototype-label">LESSON 02 · FREE EXPERIENCE</span></div>
-        {!concealed&&<div className="world-bottom"><div className="camera-hint">Drag to look around · tap objects to inspect</div><div className="scene-controls" aria-label="Camera views">{(Object.keys(views) as View[]).map(v=><button key={v} aria-pressed={view===v} onClick={()=>setView(v)}>{views[v]}</button>)}<button className="pause-scene" aria-pressed={paused} onClick={()=>setPaused(p=>!p)}>{paused?"▷ Resume":"Ⅱ Pause"}</button></div></div>}
-        {observation&&!concealed&&<div className="inspection" role="status"><span>INSPECTION</span><p>{observation}</p><button aria-label="Dismiss inspection" onClick={()=>setObservation("")}>×</button></div>}
-      </section>
-      {!line&&<section hidden={hidden} className={`story-panel ${step===0?"intro-panel":""} ${step>=9?"lesson-review-panel":""}`} ref={panel} aria-label="Lesson story and practice">
-        <div className="story-progress"><span>LESSON 02 / OBSERVATION</span><span>{["Arrival","First pass","Second pass","Follow through","Take it with you"][act]}</span><div>{[0,1,2,3,4].map(i=><span key={i} className={i<=act?"complete":""}/>)}</div></div>
-        <button className="minimize-story" onClick={()=>setHidden(true)} aria-label="Minimize story to explore the room">−</button>
-        <div className="story-content">
-          {step===0&&<><div className="chapter-kicker">A NEW ROOM. A SMALL RESPONSIBILITY.</div><h2 ref={heading} tabIndex={-1}>Before everyone<br/>arrives.</h2><p>You’re helping set up a small workshop. Eli is expecting you. Step inside, meet him, and find out what needs doing.</p><div className="brief"><span>YOUR PART</span><p>Help the morning get off to a good start. You don’t need any prior knowledge.</p></div><button className="story-primary" onClick={()=>go(1)}>Enter the workshop <span>→</span></button><div className="experience-meta"><span>About 8–12 minutes</span><span>Go at your pace</span><span>Optional practice at the end</span></div></>}
-          {step===2&&<><div className="chapter-kicker">YOUR FIRST LOOK</div><h2 ref={heading} tabIndex={-1}>Would this room work?</h2><p>Six people need to sit, see the display and follow a short presentation. Look around before you answer.</p><p>You can drag the room, switch camera views or tap an object. There’s no checklist yet.</p><button className="story-primary" onClick={()=>go(3)}>I’ve had a look <span>→</span></button><button className="story-secondary" onClick={()=>setHidden(true)}>Explore with the panel out of the way ↗</button></>}
-          {step===3&&<><div className="chapter-kicker">YOUR FIRST IMPRESSION</div><h2 ref={heading} tabIndex={-1}>What would you tell Eli?</h2><div className="story-options">{["Looks ready to me.","I noticed something we should check.","I’m not sure what I should be checking."].map((s,i)=><button key={s} aria-pressed={firstThought===i} onClick={()=>setFirstThought(i)}>{s}<b>{firstThought===i?"●":"○"}</b></button>)}</div><p className="story-fine">This is a starting point, not a score.</p><button className="story-primary" disabled={firstThought<0} onClick={()=>go(4)}>Talk to Eli <span>→</span></button></>}
-          {step===5&&<><div className="chapter-kicker">PASS 01 / ARRANGEMENT & ACCESS</div><h2 ref={heading} tabIndex={-1}>Start with the people.</h2><p>Where will everyone sit? What will they face? How will they get in and out?</p><div className="inspection-actions"><button onClick={()=>inspect("seats")}>{inspected.includes("seats")?"✓":"+"} Inspect the seating</button><button onClick={()=>inspect("entrance")}>{inspected.includes("entrance")?"✓":"+"} Inspect the entrance</button></div>{inspected.includes("seats")&&!repairs.seats&&<div className="task-card"><div><strong>One row faces away from the display.</strong><p>The seats exist, but their arrangement won’t help people follow the presentation.</p></div></div>}{!repairs.seats?<button className="story-primary" disabled={!inspected.includes("seats")||!inspected.includes("entrance")} onClick={()=>{setRepairs(r=>({...r,seats:true}));setObservation("With Eli’s help, the back row is turned toward the display. All six seats now face the presentation.");}}>Turn the back row with Eli <span>↻</span></button>:<><div className="verified-note">✓ Seating corrected. All six chairs face the display.</div><button className="story-primary" onClick={()=>go(6)}>Give attention its next job <span>→</span></button></>}<p className="story-fine">In real life, the workbook suggests about twenty seconds for this pass. Here you can take the time you need.</p></>}
-          {step===6&&<><div className="chapter-kicker">PASS 02 / OBJECTS THAT SERVE THE PURPOSE</div><h2 ref={heading} tabIndex={-1}>Can we show the idea?</h2><p>A laptop and a display are present. Check whether they can actually do the job together.</p><div className="inspection-actions"><button onClick={()=>inspect("screen")}>{inspected.includes("screen")?"✓":"+"} Inspect the display</button><button onClick={()=>inspect("laptop")}>{inspected.includes("laptop")?"✓":"+"} Check the laptop connection</button></div>{!repairs.equipment?<button className="story-primary" disabled={!inspected.includes("screen")||!inspected.includes("laptop")} onClick={()=>{setRepairs(r=>({...r,equipment:true}));setView("equipment");setObservation("Eli connects the appropriate adapter. Now look at the display to verify what changed.");}}>Ask Eli to connect the adapter <span>→</span></button>:!tested?<button className="story-primary" onClick={()=>inspect("screen")}>Check the display again <span>↗</span></button>:<><div className="verified-note">✓ The workshop title is visible. The connection has been tested.</div><button className="story-primary" onClick={()=>go(7)}>One final check <span>→</span></button></>}<p className="story-fine">Give relevant equipment its own pass—about twenty seconds in the workbook’s routine.</p></>}
-          {step===7&&<><div className="chapter-kicker">PASS 03 / FOLLOW UP ON ONE MISMATCH</div><h2 ref={heading} tabIndex={-1}>Follow a guest’s route.</h2><p>Start at the entrance and trace the walking path toward the seats. Is anything in the way?</p><div className="inspection-actions"><button onClick={()=>inspect("entrance")}>Start at the entrance</button><button onClick={()=>inspect("cable")}>{routeChecked?"✓":"+"} Inspect the floor route</button></div>{!repairs.cable?<button className="story-primary" disabled={!inspected.includes("cable")} onClick={()=>{setRepairs(r=>({...r,cable:true}));setObservation("Eli routes the loose cable away from the walking path. Check the route again before calling it clear.");}}>Ask Eli to clear the route <span>→</span></button>:!routeChecked?<button className="story-primary" onClick={()=>inspect("cable")}>Verify the path is clear <span>↗</span></button>:<><div className="verified-note">✓ The cable no longer crosses the walking path.</div><button className="story-primary" onClick={()=>go(8)}>Let Eli know we’re ready <span>→</span></button></>}<p className="story-fine">This is a simulated setup fix. In a real venue, ask the person responsible to handle cables and equipment safely.</p></>}
-          {step===9&&<><div className="chapter-kicker">LOOK BACK AT WHAT YOU DID</div><h2 ref={heading} tabIndex={-1}>Three looks.<br/>Three useful checks.</h2><div className="evidence-strip"><span>YOUR FIRST IMPRESSION</span><p>{["“Looks ready to me.”","“I noticed something we should check.”","“I’m not sure what I should be checking.”"][firstThought]}</p></div><div className="reasoning-trail"><div><span>ARRANGEMENT</span><p>You checked the seating and access, then turned the row that faced away.</p></div><div><span>RELEVANT OBJECTS</span><p>You checked the laptop connection, then verified that the display showed the presentation.</p></div><div><span>A MISMATCH</span><p>You followed the route, found an obstruction, and checked that it was cleared.</p></div></div><p>The useful result wasn’t an impressive description of the room. It was knowing what needed doing.</p><button className="story-primary" onClick={()=>go(10)}>Explain the lesson <span>→</span></button></>}
-          {step===10&&<><div className="chapter-kicker">DAY 02 / THE METHOD</div><h2 ref={heading} tabIndex={-1}>Scan a room in<br/>deliberate passes.</h2><p>Trying to notice everything at once can leave you with a confident feeling and an unreliable list. Give each look a specific job.</p><ol className="method-checklist"><li><b>Choose a purpose.</b><span>What needs to work here? That decides which details matter.</span></li><li><b>Check arrangement and access.</b><span>Spend about twenty seconds on layout, sightlines and routes.</span></li><li><b>Check relevant objects.</b><span>Spend about twenty seconds on the things that purpose requires.</span></li><li><b>Follow up and verify.</b><span>Inspect one mismatch. Check it directly instead of stopping at a guess.</span></li></ol><div className="question-feedback">This is a practical routine from the workbook, not a scientifically validated three-pass formula. Its value is making omissions easier to spot and check.</div><button className="story-primary" onClick={()=>go(11)}>Where would I use this? <span>→</span></button></>}
-          {step===11&&<><div className="chapter-kicker">MAKE IT PART OF AN ORDINARY DAY</div><h2 ref={heading} tabIndex={-1}>A purpose changes<br/>what you look for.</h2><div className="example-tabs" role="group" aria-label="Daily life examples">{examples.map((e,i)=><button key={e.label} aria-pressed={example===i} onClick={()=>setExample(i)}>{e.label}</button>)}</div><div className="daily-example"><span>YOUR PURPOSE</span><h3>{examples[example].purpose}</h3><dl><dt>Arrangement</dt><dd>{examples[example].layout}</dd><dt>Relevant objects</dt><dd>{examples[example].objects}</dd><dt>One direct check</dt><dd>{examples[example].check}</dd></dl></div><p>Don’t turn the routine into noticing everything. An exit or a working connection may matter more than the colour of every mug.</p><button className="story-primary" onClick={()=>go(12)}>Try the one-minute recall drill <span>→</span></button><button className="story-secondary" onClick={()=>go(15)}>Go to my field note instead →</button></>}
-          {step===12&&<><div className="chapter-kicker">OPTIONAL / A CHECKABLE PRACTICE</div><div className="scan-heading"><h2 ref={heading} tabIndex={-1}>{seconds>0?"One minute.\nLook deliberately.":"The room is hidden."}</h2><span className="scan-timer" aria-label={`${seconds} seconds remaining`}>{String(Math.floor(seconds/60)).padStart(2,"0")}:{String(seconds%60).padStart(2,"0")}</span></div><p>{seconds>0?"Inspect the room as it is now. You’ll list ten details from memory, then return to check. Use the camera views or minimize this panel.":"Record what you remember before looking again. Missing and inaccurate details are part of the exercise."}</p>{seconds>0&&<button className="story-secondary" onClick={()=>setHidden(true)}>Look around without the panel ↗</button>}<button className="story-primary" onClick={()=>go(13)}>{seconds>0?"I’m ready—hide the room":"List what I remember"}<span>→</span></button><p className="story-fine">Pause freezes the timer. It also pauses when the tab is in the background. Finishing early is allowed.</p></>}
-          {step===13&&<><div className="chapter-kicker">THE ROOM IS OUT OF VIEW</div><h2 ref={heading} tabIndex={-1}>What can you<br/>actually recall?</h2><p>List up to ten concrete details. Leave a line empty rather than filling a gap with a guess.</p><div className="recall-fields">{recall.map((value,i)=><label key={i}><span>{String(i+1).padStart(2,"0")}</span><input aria-label={`Recalled detail ${i+1}`} value={value} onChange={e=>setRecall(a=>a.map((v,k)=>k===i?e.target.value:v))} placeholder="An object, position or arrangement…" maxLength={180}/></label>)}</div><button className="story-primary" onClick={()=>go(14)}>Return & check my list <span>→</span></button></>}
-          {step===14&&<><div className="chapter-kicker">CHECK AGAINST THE ROOM / SELF-REVIEW</div><h2 ref={heading} tabIndex={-1}>Count the gaps too.</h2><p>The room is visible again. Check your own entries. We don’t automatically judge your wording.</p><details className="field-drill"><summary>Reference details from this room <span>+</span></summary><ul>{reference.map(s=><li key={s}>{s}</li>)}</ul><p>Other accurate details count too. Compare them directly with the scene.</p></details><div className="recall-review">{recall.map((value,i)=><fieldset key={i}><legend>{String(i+1).padStart(2,"0")} · {value||"[No detail recorded]"}</legend><div>{["Correct","Missing","Added / inaccurate"].map((label,j)=><button key={label} aria-pressed={marks[i]===j} onClick={()=>setMarks(a=>a.map((v,k)=>k===i?j:v))}>{label}</button>)}</div></fieldset>)}</div><div className="recall-totals"><span>{marks.filter(v=>v===0).length} correct</span><span>{marks.filter(v=>v===1).length} missing</span><span>{marks.filter(v=>v===2).length} added / inaccurate</span></div><p className="story-fine">These are your self-marked practice counts, not a test of intelligence or a validated ability score.</p><button className="story-primary" disabled={marks.includes(-1)} onClick={()=>go(15)}>Keep my result & reflect <span>→</span></button></>}
-          {step===15&&<><div className="chapter-kicker">DAY 02 / TAKE IT INTO YOUR DAY</div><h2 ref={heading} tabIndex={-1}>Look with a purpose.<br/>Leave with a next action.</h2><label className="reflection-label" htmlFor="lesson-two-note">Which omitted detail would have changed my next action?</label><textarea id="lesson-two-note" value={note} onChange={e=>setNote(e.target.value)} placeholder="Next time I prepare for… I’ll check…"/><div className="context-card"><span>TOMORROW’S SMALL PRACTICE</span><p>Use a room you may enter. Scan for one minute, leave, and list ten details. Return and mark correct, missing and invented items. Repeat tomorrow with the same time limit.</p></div><p>Expect a more systematic checklist. You may notice more gaps at first as you stop filling them in from habit. Accuracy matters more than a long list.</p><p className="story-fine">Your notes stay on this page until you leave or restart. Download them to keep a copy. Practise only where you have permission to be.</p><button className="story-primary" onClick={save}>Download my lesson notes <span>↓</span></button><div className="end-actions"><Link href="/lessons/03">Experience Lesson 03 →</Link><Link href="/">Back to the workbook ↗</Link><button onClick={restart}>Replay the experience ↺</button></div></>}
+  const [answers, setAnswers] = useState<number[]>([]);
+  const step = answers.length;
+  const current = steps[step];
+  const heading = useRef<HTMLHeadingElement>(null);
+  const last = useRef(0);
+  useEffect(() => {
+    if (last.current === step) return;
+    last.current = step;
+    heading.current?.focus({ preventScroll: true });
+    if ((heading.current?.getBoundingClientRect().top ?? 0) < 16)
+      heading.current?.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [step]);
+  const result = responses[step - 1]?.[answers[step - 1]];
+  return (
+    <main className="cafe">
+      <Breakfast step={step} />
+      <Link className="cafe-back" href="/#workbook">
+        ← Workbook
+      </Link>
+      <section
+        style={
+          step === 4
+            ? { margin: "auto", width: "min(88%,460px)", paddingBlock: "90px" }
+            : undefined
+        }
+      >
+        <div className="cafe-copy" key={step}>
+          <small>Lesson 02 &nbsp; / &nbsp; {current.label}</small>
+          <h1 tabIndex={-1} ref={heading}>
+            {current.title}
+          </h1>
+          {result && <p>{result}</p>}
+          <p>{current.body}</p>
+          {current.options.length > 1 ? (
+            <h2>{current.prompt}</h2>
+          ) : (
+            <p>{current.prompt}</p>
+          )}
+          {current.options.map((text, i) => (
+            <button key={text} onClick={() => setAnswers([...answers, i])}>
+              {text}
+            </button>
+          ))}
+          {!current.options.length && (
+            <nav>
+              <button onClick={() => setAnswers([])}>Replay</button>
+              <Link href="/lessons/03">Lesson 03 →</Link>
+            </nav>
+          )}
         </div>
-        <div className="panel-footer"><span>GIVE YOUR ATTENTION ONE JOB AT A TIME</span>{step>1&&step!==13&&<button onClick={()=>go(step-1)}>← Previous</button>}</div>
-      </section>}
-      {!line&&hidden&&<button className="restore-story" onClick={()=>setHidden(false)}>{step===12?seconds>0?`${seconds}s · Continue practice`:"Time’s up · Record my details":"Continue the story"}<span>↑</span></button>}
-      {line&&<div className="story-subtitle">{step===1?"A new morning. A room to prepare. Six guests on their way.":step===4?"Eli offers a different way to look. One purpose, one pass at a time.":"The room is ready for its purpose. Now take the method with you."}</div>}
-    </div>
-    <div className="story-access"><details><summary>Scene description & accessible controls</summary><p>{concealed?"The room is hidden for memory practice. Record your details before returning to inspect it.":`Six chairs in two rows; ${repairs.seats?"all face the display":"one row faces away"}. A laptop and ${repairs.equipment?"working presentation display":"display reading ‘No signal’"}. ${repairs.cable?"The walking path is clear.":"A loose cable crosses the walking route."} The exit is at the back-right. Eli stands near the front-right.`}</p><p>Each inspection has a labelled button. Dragging and precise clicking aren’t required. Dialogue has a “Show full line” option. Pause stops character animation and the optional scan timer.</p></details></div>
-  </main>;
+      </section>
+    </main>
+  );
 }

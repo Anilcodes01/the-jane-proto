@@ -1,0 +1,22 @@
+.market form label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0;
+  gap: 12px;
+}
+.market input {
+  font: 24px var(--serif);
+  background: #ffffff12;
+  border: 1px solid #ffffff59;
+  border-radius: 6px;
+  color: inherit;
+  padding: 10px 14px;
+  width: 8rem;
+}
+.market input::placeholder {
+  color: #ffffff80;
+}
+.market .cafe-view canvas {
+  cursor: default;
+}

@@ -107,3 +107,7 @@
   .physical-book-mount { --cover-rim-x:5px; --cover-rim-top:5px; --cover-rim-bottom:7px; }
   .physical-book-mount[data-cover="true"][data-single="true"] .book-binding { top:-5px; bottom:-7px; }
 }
+.book-experience-link{position:absolute;bottom:3.9%;left:8%;right:8%;z-index:4;display:block;text-align:center;padding:7px 8px;background:#f4f0e6;color:#514938;border:1px solid #c9beaa;border-radius:3px;font:10px/1.5 Arial,sans-serif;letter-spacing:.035em;touch-action:manipulation;cursor:pointer;pointer-events:auto}
+.book-experience-link:hover{background:#e8e1d2;color:#26261f}.book-experience-link:focus-visible{outline:2px solid #6c8053;outline-offset:3px}
+.physical-book-mount[data-access=locked] .physical-leaf[data-paid=true] .book-experience-link{visibility:hidden;pointer-events:none}
+@media(max-width:760px){.book-experience-link{font-size:9px;padding:6px}}
